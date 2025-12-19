@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; }
+        .error { background-color: #f8d7da; }
+        button { padding: 10px 20px; margin: 5px; }
+        input { width: 500px; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Solo2Mesh API Test</h1>
+    
+    <div>
+        <label>API URL:</label><br>
+        <input type="text" id="apiUrl" value="https://solo2mesh-api-fodui4wlcq-ew.a.run.app">
+    </div>
+    
+    <div>
+        <button onclick="testBasic()">Test Basic Connection</button>
+        <button onclick="testHealth()">Test Health Endpoint</button>
+        <button onclick="testCORS()">Test CORS</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+    
+    <div id="results"></div>
+
+    <script>
+        function log(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            results.appendChild(div);
+        }
+
+        async function testBasic() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            log(`Testing basic connection to: ${apiUrl}`);
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                log(`Response status: ${response.status}`, response.ok ? 'success' : 'error');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`Response data: ${JSON.stringify(data)}`, 'success');
+                } else {
+                    const text = await response.text();
+                    log(`Error response: ${text}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`Connection failed: ${error.message}`, 'error');
+                log(`Error details: ${error.stack}`, 'error');
+            }
+        }
+
+        async function testHealth() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            log(`Testing health endpoint: ${apiUrl}/health`);
+            
+            try {
+                const response = await fetch(`${apiUrl}/health`, {
+                    method: 'GET',
+                    mode: 'cors',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                log(`Health response status: ${response.status}`, response.ok ? 'success' : 'error');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`Health data: ${JSON.stringify(data)}`, 'success');
+                } else {
+                    const text = await response.text();
+                    log(`Health error: ${text}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`Health check failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function testCORS() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            log(`Testing CORS preflight to: ${apiUrl}/generate_mesh`);
+            
+            try {
+                const response = await fetch(`${apiUrl}/generate_mesh`, {
+                    method: 'OPTIONS',
+                    mode: 'cors',
+                    headers: {
+                        'Origin': window.location.origin,
+                        'Access-Control-Request-Method': 'POST',
+                        'Access-Control-Request-Headers': 'Content-Type'
+                    }
+                });
+                
+                log(`CORS preflight status: ${response.status}`, response.status < 400 ? 'success' : 'error');
+                
+                // Check CORS headers
+                const corsHeaders = {
+                    'Access-Control-Allow-Origin': response.headers.get('Access-Control-Allow-Origin'),
+                    'Access-Control-Allow-Methods': response.headers.get('Access-Control-Allow-Methods'),
+                    'Access-Control-Allow-Headers': response.headers.get('Access-Control-Allow-Headers')
+                };
+                
+                log(`CORS headers: ${JSON.stringify(corsHeaders)}`, 'info');
+                
+            } catch (error) {
+                log(`CORS test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        // Auto-test on load
+        window.onload = function() {
+            log('Test page loaded. Click buttons to test API connectivity.', 'info');
+        };
+    </script>
+</body>
+</html>

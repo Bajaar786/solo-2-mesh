@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CORS Test</title>
+</head>
+<body>
+    <h1>CORS Test for Solo2Mesh API</h1>
+    <button onclick="testCORS()">Test CORS</button>
+    <div id="result"></div>
+
+    <script>
+        async function testCORS() {
+            const resultDiv = document.getElementById('result');
+            const apiUrl = 'https://solo2mesh-api-fodui4wlcq-ew.a.run.app';
+            
+            try {
+                resultDiv.innerHTML = 'Testing CORS...';
+                
+                // Test CORS with fetch
+                const response = await fetch(`${apiUrl}/health`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `
+                        <h3>✅ CORS Test Successful!</h3>
+                        <p>Status: ${response.status}</p>
+                        <p>Response: ${JSON.stringify(data)}</p>
+                        <p>Access-Control-Allow-Origin: ${response.headers.get('Access-Control-Allow-Origin')}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <h3>⚠️ Response Error</h3>
+                        <p>Status: ${response.status}</p>
+                        <p>Status Text: ${response.statusText}</p>
+                    `;
+                }
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <h3>❌ CORS Test Failed</h3>
+                    <p>Error: ${error.message}</p>
+                    <p>This indicates a CORS or network issue.</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

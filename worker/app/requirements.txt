@@ -1,0 +1,22 @@
+fastapi
+uvicorn[standard]
+google-cloud-storage
+google-cloud-firestore
+requests
+huggingface-hub
+trimesh
+pygltflib
+pillow
+numpy
+opencv-python-headless
+python-multipart
+transformers
+diffusers
+accelerate
+xformers
+kiui
+rembg[gpu]
+# PyTorch with CUDA 12.1 - using extra-index-url instead of index-url
+torch==2.1.0+cu121
+torchvision==0.16.0+cu121
+--extra-index-url https://download.pytorch.org/whl/cu121

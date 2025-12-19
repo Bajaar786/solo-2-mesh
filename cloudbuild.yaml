@@ -1,0 +1,31 @@
+steps:
+  # Build API
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - build
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/solo2mesh-api:latest'
+      - './api'
+
+  # Build Worker  
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - build
+      - '--build-arg'
+      - 'HUGGINGFACE_TOKEN=$_HF_TOKEN'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/solo2mesh-worker:latest'
+      - './worker'
+
+  # Build Frontend
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - build
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/solo2mesh-frontend:latest'
+      - './frontend'
+
+images:
+  - 'gcr.io/$PROJECT_ID/solo2mesh-api:latest'
+  - 'gcr.io/$PROJECT_ID/solo2mesh-worker:latest'
+  - 'gcr.io/$PROJECT_ID/solo2mesh-frontend:latest'

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Solo2Mesh Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        input, button { margin: 5px; padding: 8px; }
+        #log { background: #f8f9fa; padding: 10px; border: 1px solid #dee2e6; height: 300px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>Solo2Mesh API Debug Tool</h1>
+    
+    <div>
+        <label>API Base URL:</label>
+        <input type="text" id="apiUrl" value="https://solo2mesh-api-450118120483.europe-west1.run.app" style="width: 400px;">
+        <button onclick="testConnection()">Test Connection</button>
+    </div>
+    
+    <div>
+        <button onclick="testHealth()">Test Health Endpoint</button>
+        <button onclick="testCORS()">Test CORS</button>
+        <button onclick="clearLog()">Clear Log</button>
+    </div>
+    
+    <div id="results"></div>
+    <div id="log"></div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<div class="${type}">[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function showResult(message, type) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `<div class="test-result ${type}">${message}</div>`;
+        }
+
+        async function testConnection() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            log(`Testing connection to: ${apiUrl}`);
+            
+            try {
+                const response = await fetch(`${apiUrl}/`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log(`✅ Connection successful: ${JSON.stringify(data)}`, 'success');
+                    showResult(`Connection successful! API is responding.`, 'success');
+                } else {
+                    log(`❌ Connection failed: ${response.status} ${response.statusText}`, 'error');
+                    showResult(`Connection failed: ${response.status} ${response.statusText}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Connection error: ${error.message}`, 'error');
+                showResult(`Connection error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testHealth() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            log(`Testing health endpoint: ${apiUrl}/health`);
+            
+            try {
+                const response = await fetch(`${apiUrl}/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log(`✅ Health check successful: ${JSON.stringify(data)}`, 'success');
+                    showResult(`Health check passed!`, 'success');
+                } else {
+                    log(`❌ Health check failed: ${response.status}`, 'error');
+                    showResult(`Health check failed: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Health check error: ${error.message}`, 'error');
+                showResult(`Health check error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testCORS() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            log(`Testing CORS with OPTIONS request to: ${apiUrl}/generate_mesh`);
+            
+            try {
+                const response = await fetch(`${apiUrl}/generate_mesh`, {
+                    method: 'OPTIONS',
+                    headers: {
+                        'Origin': window.location.origin,
+                        'Access-Control-Request-Method': 'POST',
+                        'Access-Control-Request-Headers': 'Content-Type'
+                    }
+                });
+                
+                log(`CORS preflight response: ${response.status}`, response.ok ? 'success' : 'error');
+                
+                // Check CORS headers
+                const corsHeaders = {
+                    'Access-Control-Allow-Origin': response.headers.get('Access-Control-Allow-Origin'),
+                    'Access-Control-Allow-Methods': response.headers.get('Access-Control-Allow-Methods'),
+                    'Access-Control-Allow-Headers': response.headers.get('Access-Control-Allow-Headers')
+                };
+                
+                log(`CORS headers: ${JSON.stringify(corsHeaders)}`, 'info');
+                
+                if (response.ok) {
+                    showResult(`CORS test passed!`, 'success');
+                } else {
+                    showResult(`CORS test failed: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ CORS test error: ${error.message}`, 'error');
+                showResult(`CORS test error: ${error.message}`, 'error');
+            }
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            document.getElementById('results').innerHTML = '';
+        }
+
+        // Auto-test on load
+        window.onload = function() {
+            log('Debug tool loaded. Click "Test Connection" to start.', 'info');
+        };
+    </script>
+</body>
+</html>
